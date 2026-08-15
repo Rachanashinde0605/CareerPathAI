@@ -2,27 +2,28 @@
 
 CareerPathAI is a full-stack career recommendation platform designed to help students identify suitable career paths based on their skills, interests, and educational background.
 
-The platform provides personalized career recommendations along with skill-gap insights, learning roadmaps, and career-related resources through an interactive dashboard.
+The platform provides personalized career recommendations, career insights, learning roadmaps, technology recommendations, and downloadable career reports through an interactive dashboard.
 
 ---
 
 ## 🌐 Live Demo
 
-🔗 **Live Application:** https://career-path-ai-kohl.vercel.app/
+🔗 **Live Application:**  
+https://careerpath-frontend-3zst.onrender.com/
 
 ---
 
 ## ✨ Features
 
 - 🔐 User Registration and Login
-- 👤 User Profile Management
-- 🧠 Skill and Interest Analysis
+- 👤 User Authentication
+- 🧠 Skills and Interests Analysis
 - 🎯 Personalized Career Recommendations
 - 📊 Interactive Career Dashboard
 - 🛣️ Career Learning Roadmaps
-- 💻 Recommended Technologies and Skills
-- 📄 PDF Career Reports
-- 📈 Data Visualization
+- 💻 Technology and Skill Recommendations
+- 📈 Career Data Visualization
+- 📄 PDF Career Report Generation
 - 🗄️ PostgreSQL Database Integration
 - ☁️ Cloud Deployment
 
@@ -31,6 +32,7 @@ The platform provides personalized career recommendations along with skill-gap i
 ## 🛠️ Tech Stack
 
 ### Frontend
+
 - React
 - Vite
 - JavaScript
@@ -40,6 +42,7 @@ The platform provides personalized career recommendations along with skill-gap i
 - jsPDF
 
 ### Backend
+
 - Java
 - Spring Boot
 - Spring Data JPA
@@ -48,11 +51,13 @@ The platform provides personalized career recommendations along with skill-gap i
 - Maven
 
 ### Database
+
 - PostgreSQL
 - Neon PostgreSQL
 
 ### Deployment
-- Vercel – Frontend
+
+- Render – Frontend
 - Render – Backend
 - Neon – PostgreSQL Database
 
@@ -61,24 +66,29 @@ The platform provides personalized career recommendations along with skill-gap i
 ## 🏗️ System Architecture
 
 ```text
-                  ┌──────────────────────┐
-                  │      User / Client   │
-                  └──────────┬───────────┘
+                    ┌──────────────────┐
+                    │      User        │
+                    └────────┬─────────┘
                              │
                              ▼
-                  ┌──────────────────────┐
-                  │   React Frontend     │
-                  │       Vite           │
-                  └──────────┬───────────┘
-                             │ REST API
+                    ┌──────────────────┐
+                    │ React Frontend   │
+                    │     Render       │
+                    └────────┬─────────┘
+                             │
+                         REST API
+                             │
                              ▼
-                  ┌──────────────────────┐
-                  │  Spring Boot Backend │
-                  │       Java           │
-                  └──────────┬───────────┘
-                             │ JPA / Hibernate
+                    ┌──────────────────┐
+                    │ Spring Boot      │
+                    │ Backend          │
+                    │     Render       │
+                    └────────┬─────────┘
+                             │
+                        JPA / Hibernate
+                             │
                              ▼
-                  ┌──────────────────────┐
-                  │ PostgreSQL Database  │
-                  │        Neon          │
-                  └──────────────────────┘
+                    ┌──────────────────┐
+                    │ PostgreSQL       │
+                    │     Neon         │
+                    └──────────────────┘
