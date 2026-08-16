@@ -1,14 +1,44 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import SkillChart from "../components/SkillChart";
 import jsPDF from "jspdf";
+import {
+  saveSkills,
+  getRecommendation,
+  getLatestUserSkill,
+} from "../services/api";
 
 function Dashboard() {
+  const [user, setUser] = useState(null);
   const [data, setData] = useState({
     skills: "",
     interests: ""
   });
 
   const [career, setCareer] = useState("");
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("careerpath_user");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        setUser(parsed);
+        if (parsed.id) {
+          getLatestUserSkill(parsed.id)
+            .then((skill) => {
+              if (skill && skill.skills) {
+                setData({
+                  skills: skill.skills || "",
+                  interests: skill.interests || ""
+                });
+              }
+            })
+            .catch(() => {});
+        }
+      }
+    } catch {
+      // Ignored
+    }
+  }, []);
 
   const handleChange = (e) => {
     setData({
@@ -20,33 +50,25 @@ function Dashboard() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const response = await fetch(
-        "https://careerpath-backend-sbob.onrender.com/api/skills",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(data)
+    try {
+      const response = await saveSkills(data, user?.id || null);
+
+      if (response.ok) {
+        const recResponse = await getRecommendation(data.skills, data.interests);
+        const result = await recResponse.text();
+
+        setCareer(result);
+        alert("Saved Successfully!");
+      } else {
+        alert("Failed to save.");
       }
-    );
-
-    if (response.ok) {
-      const recommendation = await fetch(
-  `https://careerpath-backend-sbob.onrender.com/api/recommend?skills=${data.skills}&interests=${data.interests}`
-);
-
-      const result = await recommendation.text();
-
-      setCareer(result);
-
-      alert("Saved Successfully!");
-    } else {
-      alert("Failed to save.");
+    } catch {
+      alert("Error connecting to server. Please check your connection.");
     }
   };
 
   const logout = () => {
+    localStorage.removeItem("careerpath_user");
     window.location.href = "/";
   };
 
@@ -196,7 +218,7 @@ function Dashboard() {
 
         <button
           onClick={logout}
-          className="bg-red-500 text-white px-5 py-2 rounded-lg"
+          className="bg-red-500 text-white px-5 py-2 rounded-lg cursor-pointer"
         >
           Logout
         </button>
@@ -205,7 +227,7 @@ function Dashboard() {
       {/* Welcome Card */}
       <div className="bg-white rounded-xl shadow p-5 mb-6">
         <h2 className="text-2xl font-bold">
-          Welcome 👋
+          Welcome {user?.name ? user.name : "👋"}
         </h2>
 
         <p className="text-gray-600 mt-2">
@@ -222,7 +244,7 @@ function Dashboard() {
           </h3>
           <p className="text-3xl font-bold mt-2">
             {data.skills
-              ? data.skills.split(",").length
+              ? data.skills.split(",").filter((s) => s.trim().length > 0).length
               : 0}
           </p>
         </div>
@@ -233,7 +255,7 @@ function Dashboard() {
           </h3>
           <p className="text-3xl font-bold mt-2">
             {data.interests
-              ? data.interests.split(",").length
+              ? data.interests.split(",").filter((s) => s.trim().length > 0).length
               : 0}
           </p>
         </div>
@@ -285,7 +307,7 @@ function Dashboard() {
           />
 
           <button
-            className="w-full bg-blue-600 text-white p-3 rounded-lg"
+            className="w-full bg-blue-600 text-white p-3 rounded-lg cursor-pointer"
             type="submit"
           >
             Get Recommendation
@@ -385,7 +407,7 @@ function Dashboard() {
             <div className="mt-6 text-center">
               <button
                 onClick={downloadReport}
-                className="bg-purple-600 text-white px-6 py-3 rounded-lg"
+                className="bg-purple-600 text-white px-6 py-3 rounded-lg cursor-pointer"
               >
                 Download PDF Report
               </button>

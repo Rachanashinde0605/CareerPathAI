@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { loginUser, getUserByEmail } from "../services/api";
 
 function Login() {
   const navigate = useNavigate();
@@ -19,24 +20,26 @@ function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const response = await fetch(
-      "https://careerpath-backend-sbob.onrender.com/api/login",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(user)
+    try {
+      const response = await loginUser(user);
+      const data = await response.text();
+
+      if (data === "Login Successful") {
+        try {
+          const profile = await getUserByEmail(user.email);
+          if (profile) {
+            localStorage.setItem("careerpath_user", JSON.stringify(profile));
+          }
+        } catch {
+          // Non-blocking fallback if profile fetch fails
+        }
+        navigate("/dashboard");
+      } else {
+        alert(data);
       }
-    );
-
-    const data = await response.text();
-    if (data === "Login Successful") {
-  navigate("/dashboard");
-
-} else {
-  alert(data);
-}
+    } catch {
+      alert("Error connecting to server. Please check your connection.");
+    }
   };
 
   return (
@@ -64,17 +67,17 @@ function Login() {
           />
 
           <button
-            className="w-full bg-blue-600 text-white p-3 rounded"
+            className="w-full bg-blue-600 text-white p-3 rounded cursor-pointer"
             type="submit"
           >
             Login
           </button>
           <p className="mt-4 text-center">
-  Don't have an account?
-  <Link to="/register" className="text-blue-600 ml-1">
-  Register
-</Link>
-</p>
+            Don't have an account?
+            <Link to="/register" className="text-blue-600 ml-1">
+              Register
+            </Link>
+          </p>
         </form>
       </div>
     </div>

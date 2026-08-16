@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-function Register() {
+import { registerUser } from "../services/api";
 
+function Register() {
   const navigate = useNavigate();
 
   const [user, setUser] = useState({
@@ -20,24 +21,18 @@ function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const response = await fetch(
-     "https://careerpath-backend-sbob.onrender.com/api/register",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(user)
+    try {
+      const response = await registerUser(user);
+
+      if (response.ok) {
+        alert("Registration Successful!");
+        navigate("/");
+      } else {
+        alert("Registration Failed!");
       }
-    );
-
-    if (response.ok) {
-  alert("Registration Successful!");
-  navigate("/");
-
-} else {
-  alert("Registration Failed!");
-}
+    } catch {
+      alert("Error connecting to server. Please check your connection.");
+    }
   };
 
   return (
@@ -73,17 +68,17 @@ function Register() {
           />
 
           <button
-            className="w-full bg-green-600 text-white p-3 rounded"
+            className="w-full bg-green-600 text-white p-3 rounded cursor-pointer"
             type="submit"
           >
             Register
           </button>
           <p className="mt-4 text-center">
-  Already have an account?
-  <Link to="/" className="text-blue-600 ml-1">
-  Login
-</Link>
-</p>
+            Already have an account?
+            <Link to="/" className="text-blue-600 ml-1">
+              Login
+            </Link>
+          </p>
         </form>
       </div>
     </div>
