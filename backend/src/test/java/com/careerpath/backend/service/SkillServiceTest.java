@@ -1,5 +1,7 @@
 package com.careerpath.backend.service;
 
+import com.careerpath.backend.dto.SkillRequest;
+import com.careerpath.backend.dto.SkillResponse;
 import com.careerpath.backend.entity.Skill;
 import com.careerpath.backend.entity.User;
 import com.careerpath.backend.repository.SkillRepository;
@@ -41,42 +43,64 @@ class SkillServiceTest {
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
 
         Skill skill = new Skill("Java, SQL", "Backend");
-        when(skillRepository.save(any(Skill.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        skill.setId(10L);
+        skill.setUser(user);
+        when(skillRepository.save(any(Skill.class))).thenReturn(skill);
 
-        Skill saved = skillService.saveSkill(skill, 1L);
+        SkillRequest request = new SkillRequest("Java, SQL", "Backend");
+        SkillResponse saved = skillService.saveSkill(request, 1L);
+
         assertNotNull(saved);
-        assertNotNull(saved.getUser());
-        assertEquals(1L, saved.getUser().getId());
+        assertEquals(10L, saved.getId());
+        assertEquals(1L, saved.getUserId());
+        assertEquals("Alice", saved.getUserName());
+        assertEquals("Java, SQL", saved.getSkills());
     }
 
     @Test
-    void testSaveSkillLegacyWithoutUser() {
+    void testSaveSkillWithoutUser() {
         Skill skill = new Skill("Python, AI", "Machine Learning");
-        when(skillRepository.save(any(Skill.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        skill.setId(20L);
+        when(skillRepository.save(any(Skill.class))).thenReturn(skill);
 
-        Skill saved = skillService.saveSkill(skill);
+        SkillRequest request = new SkillRequest("Python, AI", "Machine Learning");
+        SkillResponse saved = skillService.saveSkill(request, null);
+
         assertNotNull(saved);
-        assertNull(saved.getUser());
+        assertEquals(20L, saved.getId());
+        assertNull(saved.getUserId());
         assertEquals("Python, AI", saved.getSkills());
     }
 
     @Test
     void testGetSkillsByUserId() {
-        Skill s1 = new Skill("Java", "Backend");
-        Skill s2 = new Skill("Python", "AI");
+        User user = new User("Alice", "alice@example.com", "pass");
+        user.setId(1L);
+        Skill s1 = new Skill("Java", "Backend", user);
+        s1.setId(1L);
+        Skill s2 = new Skill("Python", "AI", user);
+        s2.setId(2L);
+
         when(skillRepository.findByUserIdOrderByIdDesc(1L)).thenReturn(Arrays.asList(s1, s2));
 
-        List<Skill> skills = skillService.getSkillsByUserId(1L);
+        List<SkillResponse> skills = skillService.getSkillsByUserId(1L);
         assertEquals(2, skills.size());
+        assertEquals(1L, skills.get(0).getId());
+        assertEquals("Java", skills.get(0).getSkills());
     }
 
     @Test
     void testGetLatestSkillByUserId() {
-        Skill s1 = new Skill("Java, Docker", "Backend");
+        User user = new User("Alice", "alice@example.com", "pass");
+        user.setId(1L);
+        Skill s1 = new Skill("Java, Docker", "Backend", user);
+        s1.setId(5L);
+
         when(skillRepository.findTopByUserIdOrderByIdDesc(1L)).thenReturn(Optional.of(s1));
 
-        Optional<Skill> latest = skillService.getLatestSkillByUserId(1L);
+        Optional<SkillResponse> latest = skillService.getLatestSkillByUserId(1L);
         assertTrue(latest.isPresent());
+        assertEquals(5L, latest.get().getId());
         assertEquals("Java, Docker", latest.get().getSkills());
     }
 }

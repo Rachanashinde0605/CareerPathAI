@@ -1,7 +1,10 @@
 package com.careerpath.backend.controller;
 
-import com.careerpath.backend.entity.Skill;
+import com.careerpath.backend.dto.SkillRequest;
+import com.careerpath.backend.dto.SkillResponse;
 import com.careerpath.backend.service.SkillService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,20 +21,31 @@ public class SkillController {
         this.skillService = skillService;
     }
 
+    /**
+     * Saves user skills and interests with optional user association.
+     */
     @PostMapping
-    public Skill saveSkill(
-            @RequestBody Skill skill,
+    public ResponseEntity<SkillResponse> saveSkill(
+            @Valid @RequestBody SkillRequest request,
             @RequestParam(required = false) Long userId) {
-        return skillService.saveSkill(skill, userId);
+        SkillResponse saved = skillService.saveSkill(request, userId);
+        return new ResponseEntity<>(saved, HttpStatus.CREATED);
     }
 
+    /**
+     * Retrieves all skill submissions for a specific user ID.
+     */
     @GetMapping("/user/{userId}")
-    public List<Skill> getSkillsByUserId(@PathVariable Long userId) {
-        return skillService.getSkillsByUserId(userId);
+    public ResponseEntity<List<SkillResponse>> getSkillsByUserId(@PathVariable Long userId) {
+        List<SkillResponse> skills = skillService.getSkillsByUserId(userId);
+        return ResponseEntity.ok(skills);
     }
 
+    /**
+     * Retrieves the most recent skill submission for a specific user ID.
+     */
     @GetMapping("/user/{userId}/latest")
-    public ResponseEntity<Skill> getLatestSkillByUserId(@PathVariable Long userId) {
+    public ResponseEntity<SkillResponse> getLatestSkillByUserId(@PathVariable Long userId) {
         return skillService.getLatestSkillByUserId(userId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());

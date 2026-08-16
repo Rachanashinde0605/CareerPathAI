@@ -1,5 +1,7 @@
 package com.careerpath.backend.service;
 
+import com.careerpath.backend.dto.SkillRequest;
+import com.careerpath.backend.dto.SkillResponse;
 import com.careerpath.backend.entity.Skill;
 import com.careerpath.backend.entity.User;
 import com.careerpath.backend.repository.SkillRepository;
@@ -9,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class SkillService {
@@ -22,8 +25,25 @@ public class SkillService {
     }
 
     /**
-     * Saves a skill entity, optionally linking to a user.
-     * Supports both direct userId linkage and legacy unauthenticated usage.
+     * Saves a skill request, linking to a user when userId is provided.
+     */
+    @Transactional
+    public SkillResponse saveSkill(SkillRequest request, Long userId) {
+        Long targetUserId = (userId != null) ? userId : request.getUserId();
+
+        Skill skill = new Skill(request.getSkills(), request.getInterests());
+
+        if (targetUserId != null) {
+            Optional<User> userOpt = userRepository.findById(targetUserId);
+            userOpt.ifPresent(skill::setUser);
+        }
+
+        Skill saved = skillRepository.save(skill);
+        return SkillResponse.fromEntity(saved);
+    }
+
+    /**
+     * Legacy save overload accepting entity.
      */
     @Transactional
     public Skill saveSkill(Skill skill, Long userId) {
@@ -38,7 +58,7 @@ public class SkillService {
     }
 
     /**
-     * Legacy save overload.
+     * Legacy save overload without user.
      */
     @Transactional
     public Skill saveSkill(Skill skill) {
@@ -46,16 +66,22 @@ public class SkillService {
     }
 
     /**
-     * Retrieves all skill records for a specific user ID in descending order.
+     * Retrieves all skill records for a specific user ID in descending order as DTOs.
      */
-    public List<Skill> getSkillsByUserId(Long userId) {
-        return skillRepository.findByUserIdOrderByIdDesc(userId);
+    @Transactional(readOnly = true)
+    public List<SkillResponse> getSkillsByUserId(Long userId) {
+        return skillRepository.findByUserIdOrderByIdDesc(userId)
+                .stream()
+                .map(SkillResponse::fromEntity)
+                .collect(Collectors.toList());
     }
 
     /**
-     * Retrieves the latest skill record for a specific user ID.
+     * Retrieves the latest skill record for a specific user ID as DTO.
      */
-    public Optional<Skill> getLatestSkillByUserId(Long userId) {
-        return skillRepository.findTopByUserIdOrderByIdDesc(userId);
+    @Transactional(readOnly = true)
+    public Optional<SkillResponse> getLatestSkillByUserId(Long userId) {
+        return skillRepository.findTopByUserIdOrderByIdDesc(userId)
+                .map(SkillResponse::fromEntity);
     }
 }

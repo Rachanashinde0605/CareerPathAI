@@ -42,4 +42,12 @@ public class RecommendationService {
 
         return "Software Engineer";
     }
+
+    /**
+     * Recommends a career path and returns a structured RecommendationResponse DTO.
+     */
+    public com.careerpath.backend.dto.RecommendationResponse getRecommendationDetails(String skills, String interests) {
+        String role = getRecommendation(skills, interests);
+        return new com.careerpath.backend.dto.RecommendationResponse(role, skills, interests);
+    }
 }
