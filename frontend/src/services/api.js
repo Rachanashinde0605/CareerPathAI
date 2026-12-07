@@ -2,16 +2,13 @@
  * Centralized API service for CareerPath AI.
  * Handles environment-based URL configuration and standard HTTP calls.
  */
-
-export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "https://careerpath-backend-sbob.onrender.com"
-).replace(/\/+$/, "");
+import { API_URL } from "../config";
 
 /**
  * Register a new user.
  */
 export async function registerUser(userData) {
-  const response = await fetch(`${API_BASE_URL}/api/register`, {
+  const response = await fetch(`${API_URL}/api/register`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -25,7 +22,7 @@ export async function registerUser(userData) {
  * Login a user.
  */
 export async function loginUser(credentials) {
-  const response = await fetch(`${API_BASE_URL}/api/login`, {
+  const response = await fetch(`${API_URL}/api/login`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -40,7 +37,7 @@ export async function loginUser(credentials) {
  */
 export async function getUserByEmail(email) {
   const response = await fetch(
-    `${API_BASE_URL}/api/user/by-email?email=${encodeURIComponent(email)}`
+    `${API_URL}/api/user/by-email?email=${encodeURIComponent(email)}`
   );
   if (response.ok) {
     return await response.json();
@@ -53,8 +50,8 @@ export async function getUserByEmail(email) {
  */
 export async function saveSkills(skillData, userId = null) {
   const url = userId
-    ? `${API_BASE_URL}/api/skills?userId=${encodeURIComponent(userId)}`
-    : `${API_BASE_URL}/api/skills`;
+    ? `${API_URL}/api/skills?userId=${encodeURIComponent(userId)}`
+    : `${API_URL}/api/skills`;
 
   const response = await fetch(url, {
     method: "POST",
@@ -71,7 +68,7 @@ export async function saveSkills(skillData, userId = null) {
  */
 export async function getRecommendation(skills, interests) {
   const response = await fetch(
-    `${API_BASE_URL}/api/recommend?skills=${encodeURIComponent(
+    `${API_URL}/api/recommend?skills=${encodeURIComponent(
       skills || ""
     )}&interests=${encodeURIComponent(interests || "")}`
   );
@@ -82,7 +79,7 @@ export async function getRecommendation(skills, interests) {
  * Get user skills history by userId.
  */
 export async function getUserSkills(userId) {
-  const response = await fetch(`${API_BASE_URL}/api/skills/user/${userId}`);
+  const response = await fetch(`${API_URL}/api/skills/user/${userId}`);
   if (response.ok) {
     return await response.json();
   }
@@ -94,7 +91,7 @@ export async function getUserSkills(userId) {
  */
 export async function getLatestUserSkill(userId) {
   const response = await fetch(
-    `${API_BASE_URL}/api/skills/user/${userId}/latest`
+    `${API_URL}/api/skills/user/${userId}/latest`
   );
   if (response.ok) {
     return await response.json();
